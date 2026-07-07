@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>シフト管理AIエージェント｜概要資料</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, system-ui, sans-serif;
+    background: #f1f5f9;
+  }
+  .slide {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 20px auto;
+    background: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    padding: 18mm 16mm;
+    box-sizing: border-box;
+    page-break-after: always;
+    position: relative;
+  }
+  .slide-number { position: absolute; bottom: 12mm; right: 16mm; color: #94a3b8; font-size: 11pt; }
+  .slide-footer { position: absolute; bottom: 12mm; left: 16mm; color: #94a3b8; font-size: 10pt; }
+  h1.slide-title { font-size: 22pt; font-weight: 700; color: #0f172a; border-bottom: 3px solid #6366f1; padding-bottom: 8px; margin-bottom: 18px; }
+  h2.section { font-size: 13pt; font-weight: 700; color: #334155; margin-top: 16px; margin-bottom: 8px; }
+  .chip { display: inline-block; background: #eef2ff; color: #4338ca; border-radius: 20px; padding: 4px 12px; font-size: 10pt; margin: 2px; }
+  .gradient-hero { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%); }
+  .arch-box { border: 2px solid #cbd5e1; border-radius: 8px; padding: 10px; background: white; text-align: center; font-size: 10pt; }
+  .arch-box.primary { border-color: #6366f1; background: #eef2ff; }
+  .arch-box.accent { border-color: #a855f7; background: #faf5ff; }
+  .arch-box.ext { border-color: #64748b; background: #f8fafc; color: #475569; }
+  .arch-label { font-size: 8pt; color: #64748b; margin-top: 2px; }
+  .phase-bar { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; }
+  .phase-cell { height: 22px; background: #e2e8f0; border-radius: 3px; }
+  .phase-p1 { background: linear-gradient(90deg, #818cf8, #6366f1); }
+  .phase-p2 { background: linear-gradient(90deg, #a855f7, #9333ea); }
+  .phase-p3 { background: linear-gradient(90deg, #ec4899, #db2777); }
+  .phase-p4 { background: linear-gradient(90deg, #10b981, #059669); }
+  @media print {
+    body { background: white; }
+    .slide { margin: 0; box-shadow: none; padding: 14mm 14mm; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="no-print max-w-4xl mx-auto px-4 pt-4 flex items-center justify-between">
+  <div class="text-sm text-slate-600">A4印刷推奨。「余白: なし」「背景グラフィックを印刷」を有効化してください。</div>
+  <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded font-medium text-sm">🖨️ PDF保存 / 印刷</button>
+</div>
+
+<!-- ====================================================== -->
+<!-- SLIDE 1: サマリー -->
+<!-- ====================================================== -->
+<section class="slide">
+  <div class="gradient-hero rounded-xl p-7 text-white mb-6">
+    <div class="flex items-center gap-4 mb-5">
+      <div class="w-14 h-14 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center text-3xl">📅</div>
+      <div>
+        <div class="text-sm opacity-80">概要資料</div>
+        <h1 class="text-4xl font-bold mt-1">シフト管理AIエージェント</h1>
+      </div>
+    </div>
+    <p class="text-lg leading-relaxed opacity-95">
+      複数店舗を束ねるSVのシフト確定業務を、<br>
+      <strong>AIが判断材料を先出し → SVは最終承認に集中</strong> できる体制へ。
+    </p>
+  </div>
+
+  <h2 class="section">このシステムは "何" ができる？</h2>
+  <div class="grid grid-cols-3 gap-3 mb-2">
+    <div class="border border-slate-200 rounded-lg p-3">
+      <div class="text-2xl mb-1">📱</div>
+      <div class="font-bold text-base mb-1">スタッフは3タップで希望提出</div>
+      <div class="text-sm text-slate-600">カレンダーをタップして「出勤希望／休希望／応相談」を選ぶだけ</div>
+    </div>
+    <div class="border border-slate-200 rounded-lg p-3">
+      <div class="text-2xl mb-1">🤖</div>
+      <div class="font-bold text-base mb-1">AIが "ここ見て" を先出し</div>
+      <div class="text-sm text-slate-600">基準工数の不足・契約違反・応援候補を毎月自動診断</div>
+    </div>
+    <div class="border border-slate-200 rounded-lg p-3">
+      <div class="text-2xl mb-1">👥</div>
+      <div class="font-bold text-base mb-1">SVはボタン1つで確定</div>
+      <div class="text-sm text-slate-600">AI提案を採用 or 手動調整 → 承認ボタンで確定・通知</div>
+    </div>
+  </div>
+
+  <h2 class="section">誰が使う？</h2>
+  <table class="w-full text-base border-collapse mb-2">
+    <tbody>
+      <tr class="border-b border-slate-200"><td class="py-2 text-slate-500 w-36">スタッフ（37名）</td><td class="py-2">毎月、自分の希望シフトをスマホで提出。確定後はスマホで閲覧</td></tr>
+      <tr class="border-b border-slate-200"><td class="py-2 text-slate-500">SV（数名）</td><td class="py-2">複数店舗を横断管理。AI提案を見ながら調整、最終承認を担当</td></tr>
+      <tr><td class="py-2 text-slate-500">管理者（1〜2名）</td><td class="py-2">店舗・スタッフ・応援ルールのマスター設定を管理</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section">本資料の構成</h2>
+  <div class="grid grid-cols-5 gap-2 text-sm">
+    <div class="bg-indigo-50 rounded p-2 border-2 border-indigo-300"><div class="text-xs text-indigo-600 mb-1 font-bold">P.1 現在地</div>サマリー</div>
+    <div class="bg-indigo-50 rounded p-2 border-2 border-indigo-300"><div class="text-xs text-indigo-600 mb-1 font-bold">P.2</div>UI画面イメージ</div>
+    <div class="bg-slate-50 rounded p-2 border border-slate-200"><div class="text-xs text-slate-500 mb-1">P.3</div>システム構成</div>
+    <div class="bg-slate-50 rounded p-2 border border-slate-200"><div class="text-xs text-slate-500 mb-1">P.4</div>開発プロセス</div>
+    <div class="bg-slate-50 rounded p-2 border border-slate-200"><div class="text-xs text-slate-500 mb-1">P.5</div>スケジュール・体制</div>
+  </div>
+  <div class="text-sm text-slate-500 mt-2">
+    📘 <strong>P.1〜P.2</strong> で "このシステムが何をするか" が伝わります。<strong>P.3以降</strong>はどう実現するかの具体計画です。
+  </div>
+
+  <div class="slide-footer">シフト管理AIエージェント 概要資料 v0.2</div>
+  <div class="slide-number">1 / 5</div>
+</section>
+
+<!-- ====================================================== -->
+<!-- SLIDE 2: UI画面イメージ -->
+<!-- ====================================================== -->
+<section class="slide">
+  <h1 class="slide-title">UI画面イメージ ― 実際の画面を見る</h1>
+
+  <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4">
+    <div class="text-sm font-bold text-slate-700 mb-1">📖 ストーリー</div>
+    <div class="text-sm text-slate-700">
+      ① スタッフが<strong>スマホで希望提出</strong> → ② SVは<strong>カレンダーで店舗状況を確認</strong> → ③ 🔴がついた日をクリックして<strong>AIの診断＋提案を見ながら承認</strong>。
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4 mb-3">
+    <!-- Staff Mobile -->
+    <div>
+      <div class="text-base font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+        <span class="bg-indigo-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">①</span>
+        <span>📱 スタッフ希望提出（モバイル）</span>
+      </div>
+      <div class="mx-auto" style="max-width: 170px;">
+        <div class="border-[3px] border-slate-900 rounded-[20px] p-1 bg-slate-900">
+          <div class="bg-white rounded-[14px] overflow-hidden">
+            <div class="bg-slate-50 px-2 py-0.5 flex items-center justify-between border-b border-slate-100" style="font-size: 6.5pt;">
+              <span class="text-slate-500">9:41</span>
+              <span class="text-slate-400">●●●</span>
+            </div>
+            <div class="p-2">
+              <div class="font-bold text-slate-900" style="font-size: 8.5pt;">希望提出</div>
+              <div class="text-slate-500 flex justify-between items-center mb-1.5" style="font-size: 6.5pt;">
+                <span>◀</span><span>2026年5月</span><span>▶</span>
+              </div>
+              <div class="grid grid-cols-7 gap-px" style="font-size: 6pt; line-height: 1.1;">
+                <div class="text-center text-rose-500 font-bold py-0.5">日</div>
+                <div class="text-center py-0.5">月</div><div class="text-center py-0.5">火</div>
+                <div class="text-center py-0.5">水</div><div class="text-center py-0.5">木</div>
+                <div class="text-center py-0.5">金</div>
+                <div class="text-center text-indigo-500 font-bold py-0.5">土</div>
+                <div class="aspect-square bg-slate-50 text-slate-300 flex items-center justify-center">26</div>
+                <div class="aspect-square bg-slate-50 text-slate-300 flex items-center justify-center">27</div>
+                <div class="aspect-square bg-slate-50 text-slate-300 flex items-center justify-center">28</div>
+                <div class="aspect-square bg-slate-50 text-slate-300 flex items-center justify-center">29</div>
+                <div class="aspect-square bg-slate-50 text-slate-300 flex items-center justify-center">30</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">1</div>
+                <div class="aspect-square bg-rose-100 text-indigo-600 flex items-center justify-center font-bold">2</div>
+                <div class="aspect-square bg-amber-100 text-rose-600 flex items-center justify-center font-bold">3</div>
+                <div class="aspect-square bg-rose-100 text-rose-600 flex items-center justify-center font-bold">4</div>
+                <div class="aspect-square bg-rose-100 text-rose-600 flex items-center justify-center font-bold">5</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">6</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">7</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">8</div>
+                <div class="aspect-square bg-rose-100 text-rose-500 flex items-center justify-center font-bold">9</div>
+                <div class="aspect-square bg-rose-100 text-rose-500 flex items-center justify-center font-bold">10</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">11</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">12</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">13</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">14</div>
+                <div class="aspect-square bg-rose-100 text-rose-600 flex items-center justify-center font-bold">15</div>
+                <div class="aspect-square bg-rose-100 text-indigo-500 flex items-center justify-center font-bold">16</div>
+                <div class="aspect-square bg-rose-100 text-rose-500 flex items-center justify-center font-bold">17</div>
+                <div class="aspect-square bg-white text-slate-700 flex items-center justify-center">18</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">19</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">20</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">21</div>
+                <div class="aspect-square bg-amber-100 text-rose-600 flex items-center justify-center font-bold">22</div>
+                <div class="aspect-square bg-rose-100 text-indigo-500 flex items-center justify-center font-bold">23</div>
+                <div class="aspect-square bg-rose-100 text-rose-500 flex items-center justify-center font-bold">24</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">25</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">26</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">27</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">28</div>
+                <div class="aspect-square bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">29</div>
+                <div class="aspect-square bg-rose-100 text-indigo-500 flex items-center justify-center font-bold">30</div>
+                <div class="aspect-square bg-white text-rose-500 flex items-center justify-center">31</div>
+              </div>
+              <div class="grid grid-cols-4 gap-0.5 mt-1.5 text-center" style="font-size: 5.5pt;">
+                <div class="bg-emerald-50 rounded py-0.5"><div class="text-emerald-600">出勤</div><div class="font-bold text-emerald-700">15</div></div>
+                <div class="bg-rose-50 rounded py-0.5"><div class="text-rose-600">休</div><div class="font-bold text-rose-700">9</div></div>
+                <div class="bg-amber-50 rounded py-0.5"><div class="text-amber-600">応相談</div><div class="font-bold text-amber-700">2</div></div>
+                <div class="bg-slate-50 rounded py-0.5"><div class="text-slate-500">未</div><div class="font-bold text-slate-600">5</div></div>
+              </div>
+              <div class="bg-indigo-600 text-white text-center rounded mt-1.5 py-1 font-bold" style="font-size: 7pt;">✓ 希望を提出する</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="text-sm text-slate-600 mt-2 leading-snug">
+        タップで <span class="text-emerald-700">⭘出勤</span> / <span class="text-rose-700">✕休</span> / <span class="text-amber-700">△応相談</span> を選択。契約日数との整合チェックも自動。
+      </div>
+    </div>
+
+    <!-- SV Dashboard -->
+    <div>
+      <div class="text-base font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+        <span class="bg-indigo-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">②</span>
+        <span>💻 SVダッシュボード（PC）</span>
+      </div>
+      <div class="border border-slate-300 rounded-lg overflow-hidden shadow-sm">
+        <div class="bg-slate-100 border-b border-slate-200 px-2 py-1 flex items-center gap-1">
+          <div class="w-2 h-2 rounded-full bg-rose-400"></div>
+          <div class="w-2 h-2 rounded-full bg-amber-400"></div>
+          <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+          <div class="flex-1 bg-white rounded mx-2 px-2 text-slate-400" style="font-size: 6pt;">shift-agent.example.com</div>
+        </div>
+        <div class="p-2">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="font-bold" style="font-size: 7.5pt;">🏪 店舗G(仙台) / 2026年5月</div>
+            <div class="flex gap-1" style="font-size: 6pt;">
+              <span class="bg-rose-50 text-rose-700 px-1 rounded border border-rose-200">🔴1</span>
+              <span class="bg-amber-50 text-amber-700 px-1 rounded border border-amber-200">🟡2</span>
+              <span class="bg-emerald-50 text-emerald-700 px-1 rounded border border-emerald-200">✓17</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-px border border-slate-200 rounded overflow-hidden" style="font-size: 5.5pt; line-height: 1.15;">
+            <div class="bg-slate-100 text-rose-500 py-0.5 text-center font-bold">日</div>
+            <div class="bg-slate-100 py-0.5 text-center">月</div><div class="bg-slate-100 py-0.5 text-center">火</div>
+            <div class="bg-slate-100 py-0.5 text-center">水</div><div class="bg-slate-100 py-0.5 text-center">木</div>
+            <div class="bg-slate-100 py-0.5 text-center">金</div>
+            <div class="bg-slate-100 text-indigo-500 py-0.5 text-center font-bold">土</div>
+            <div class="bg-slate-50 text-slate-300 p-0.5 min-h-[30px]">26</div>
+            <div class="bg-slate-50 text-slate-300 p-0.5 min-h-[30px]">27</div>
+            <div class="bg-slate-50 text-slate-300 p-0.5 min-h-[30px]">28</div>
+            <div class="bg-slate-50 text-slate-300 p-0.5 min-h-[30px]">29</div>
+            <div class="bg-slate-50 text-slate-300 p-0.5 min-h-[30px]">30</div>
+            <div class="bg-white p-0.5 min-h-[30px]"><span class="font-bold">1</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-white p-0.5 min-h-[30px]"><span class="font-bold text-indigo-500">2</span><div class="text-slate-500">S/P</div></div>
+            <div class="bg-rose-50 p-0.5 min-h-[30px] relative"><span class="font-bold text-rose-600">3</span><span class="absolute top-0 right-0.5" style="font-size:5pt;">🔴</span><div class="text-slate-500">Q</div></div>
+            <div class="bg-white p-0.5 min-h-[30px]"><span class="font-bold text-rose-600">4</span><div class="text-slate-500">S/P</div></div>
+            <div class="bg-amber-50 p-0.5 min-h-[30px] relative"><span class="font-bold text-rose-600">5</span><span class="absolute top-0 right-0.5" style="font-size:5pt;">🟡</span><div class="text-slate-500">S</div></div>
+            <div class="bg-white p-0.5 min-h-[30px]"><span class="font-bold">6</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-white p-0.5 min-h-[30px]"><span class="font-bold">7</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-white p-0.5 min-h-[30px]"><span class="font-bold">8</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-white p-0.5 min-h-[30px]"><span class="font-bold text-indigo-500">9</span><div class="text-slate-500">S/P</div></div>
+            <div class="bg-amber-50 p-0.5 min-h-[30px] relative"><span class="font-bold text-rose-500">10</span><span class="absolute top-0 right-0.5" style="font-size:5pt;">🟡</span><div class="text-slate-500">S/P</div></div>
+            <div class="bg-white p-0.5 min-h-[30px]"><span class="font-bold">11</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-white p-0.5 min-h-[30px]"><span class="font-bold">12</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-emerald-50 p-0.5 min-h-[30px] relative"><span class="font-bold">13</span><span class="absolute top-0 right-0.5 text-emerald-600" style="font-size:5pt;">✓</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-emerald-50 p-0.5 min-h-[30px] relative"><span class="font-bold">14</span><span class="absolute top-0 right-0.5 text-emerald-600" style="font-size:5pt;">✓</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-emerald-50 p-0.5 min-h-[30px] relative"><span class="font-bold">15</span><span class="absolute top-0 right-0.5 text-emerald-600" style="font-size:5pt;">✓</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-emerald-50 p-0.5 min-h-[30px] relative"><span class="font-bold text-indigo-500">16</span><span class="absolute top-0 right-0.5 text-emerald-600" style="font-size:5pt;">✓</span><div class="text-slate-500">S/P</div></div>
+            <div class="bg-emerald-50 p-0.5 min-h-[30px] relative"><span class="font-bold text-rose-500">17</span><span class="absolute top-0 right-0.5 text-emerald-600" style="font-size:5pt;">✓</span><div class="text-slate-500">S/P</div></div>
+            <div class="bg-emerald-50 p-0.5 min-h-[30px] relative"><span class="font-bold">18</span><span class="absolute top-0 right-0.5 text-emerald-600" style="font-size:5pt;">✓</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-emerald-50 p-0.5 min-h-[30px] relative"><span class="font-bold">19</span><span class="absolute top-0 right-0.5 text-emerald-600" style="font-size:5pt;">✓</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-emerald-50 p-0.5 min-h-[30px] relative"><span class="font-bold">20</span><span class="absolute top-0 right-0.5 text-emerald-600" style="font-size:5pt;">✓</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-emerald-50 p-0.5 min-h-[30px] relative"><span class="font-bold">21</span><span class="absolute top-0 right-0.5 text-emerald-600" style="font-size:5pt;">✓</span><div class="text-slate-500">S/Q</div></div>
+            <div class="bg-white p-0.5 min-h-[30px]">22</div><div class="bg-white p-0.5 min-h-[30px]">23</div>
+            <div class="bg-white p-0.5 min-h-[30px]">24</div><div class="bg-white p-0.5 min-h-[30px]">25</div>
+            <div class="bg-white p-0.5 min-h-[30px]">26</div><div class="bg-white p-0.5 min-h-[30px]">27</div>
+            <div class="bg-white p-0.5 min-h-[30px]">28</div><div class="bg-white p-0.5 min-h-[30px]">29</div>
+            <div class="bg-white p-0.5 min-h-[30px]">30</div><div class="bg-white p-0.5 min-h-[30px]">31</div>
+          </div>
+        </div>
+      </div>
+      <div class="text-sm text-slate-600 mt-2 leading-snug">
+        🔴緊急 / 🟡提案 / ✓確定 を重ね表示。配置名と工数の充足度を一望。
+      </div>
+    </div>
+  </div>
+
+  <!-- SV Day Detail Modal mockup (full width) -->
+  <div>
+    <div class="text-base font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+      <span class="bg-indigo-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">③</span>
+      <span>🔍 日詳細モーダル — SV操作の中核（診断・提案・承認）</span>
+    </div>
+    <div class="border border-slate-300 rounded-lg shadow-sm bg-white">
+      <div class="px-3 py-2 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <div class="font-bold" style="font-size: 9pt;">5月3日(日・祝) / 店舗G(仙台)</div>
+          <div class="text-rose-600" style="font-size: 7pt;">🔴 要確認</div>
+        </div>
+        <div class="text-slate-400" style="font-size: 10pt;">×</div>
+      </div>
+      <div class="p-3 space-y-2">
+        <div class="bg-rose-50 border-l-4 border-rose-400 rounded-r px-2 py-1.5">
+          <div class="font-bold text-rose-900" style="font-size: 8pt;">⚠️ 基準工数15人時に対し 6.5人時のみ（不足 8.5人時）</div>
+          <div class="text-rose-700 mt-0.5" style="font-size: 7pt;">祝日勤務可のフルタイム店員Sが有休希望、正社員店員Pも休希望。対応可能人員が店員Qのみ</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <div class="text-slate-500 mb-1" style="font-size: 7pt;">現在の配置（1名 / 6.5h / 基準15h）</div>
+            <div class="border border-slate-200 rounded px-2 py-1 flex items-center gap-2" style="font-size: 7.5pt;">
+              <span class="text-slate-400 font-mono">1</span>
+              <span class="flex-1 font-medium">店員Q（社員304）</span>
+              <span class="text-slate-500">10:00-17:30</span>
+            </div>
+            <div class="text-indigo-600 mt-1" style="font-size: 6.5pt;">+ 手動で追加</div>
+          </div>
+          <div>
+            <div class="text-slate-500 mb-1" style="font-size: 7pt;">💡 こうしたらどうですか？</div>
+            <div class="space-y-1">
+              <div class="border border-indigo-200 bg-indigo-50/40 rounded px-2 py-1" style="font-size: 7pt;">
+                <div class="flex items-start gap-1">
+                  <span class="text-indigo-600 font-mono">案1</span>
+                  <div class="flex-1">
+                    <div class="font-semibold">店員A 10:00-15:00 応援投入</div>
+                    <div class="text-slate-600">店舗Aから応援優先1位、5人時補充</div>
+                  </div>
+                </div>
+                <div class="text-right mt-0.5"><span class="bg-indigo-600 text-white px-1.5 py-0.5 rounded font-bold" style="font-size: 6.5pt;">✓ 採用</span></div>
+              </div>
+              <div class="border border-indigo-200 bg-indigo-50/40 rounded px-2 py-1" style="font-size: 7pt;">
+                <div class="flex items-start gap-1">
+                  <span class="text-indigo-600 font-mono">案2</span>
+                  <div class="flex-1">
+                    <div class="font-semibold">店員B 15:00-18:00 打診</div>
+                    <div class="text-slate-600">応援優先2位、残り3人時補充</div>
+                  </div>
+                </div>
+                <div class="text-right mt-0.5"><span class="bg-indigo-600 text-white px-1.5 py-0.5 rounded font-bold" style="font-size: 6.5pt;">✓ 採用</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="border-t pt-2 flex justify-end gap-2">
+          <div class="border border-slate-300 px-3 py-1 rounded text-slate-600" style="font-size: 7.5pt;">閉じる</div>
+          <div class="bg-emerald-600 text-white px-3 py-1 rounded font-bold" style="font-size: 7.5pt;">✓ この日を確定</div>
+        </div>
+      </div>
+    </div>
+    <div class="text-sm text-slate-600 mt-2 leading-snug">
+      警告／現在の配置／AI提案／手動編集／<strong>最終承認</strong>を <strong>1モーダルで完結</strong>。確定ボタンはSVしか押せない設計。
+    </div>
+  </div>
+
+  <div class="slide-footer">シフト管理AIエージェント 概要資料 v0.2</div>
+  <div class="slide-number">2 / 5</div>
+</section>
+
+<!-- ====================================================== -->
+<!-- SLIDE 3: システム構成 -->
+<!-- ====================================================== -->
+<section class="slide">
+  <h1 class="slide-title">システム構成 ― どう動いているか</h1>
+
+  <h2 class="section">全体構成図</h2>
+  <div class="mb-4">
+    <div class="grid grid-cols-3 gap-3 mb-3">
+      <div class="arch-box ext">👤 スタッフ（37名）<div class="arch-label">モバイル・希望提出</div></div>
+      <div class="arch-box ext">👥 SV（数名）<div class="arch-label">PC・承認操作</div></div>
+      <div class="arch-box ext">⚙️ 管理者<div class="arch-label">マスター管理</div></div>
+    </div>
+    <div class="text-center text-slate-400 text-sm mb-2">↓ HTTPS</div>
+    <div class="border-2 border-dashed border-indigo-300 rounded-lg p-3 bg-indigo-50/30 mb-3">
+      <div class="text-sm font-bold text-indigo-700 mb-2">Bubble（UI + DB）</div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="arch-box primary">Web App<div class="arch-label">画面・業務ロジック</div></div>
+        <div class="arch-box primary">App Database<br>＋ Privacy Rules<div class="arch-label">Staff / Store / Shift系</div></div>
+      </div>
+      <div class="mt-2 text-center">
+        <div class="arch-box primary inline-block">Recurring WF（毎月11日05:00 自動実行）</div>
+      </div>
+    </div>
+    <div class="text-center text-slate-400 text-sm mb-2">↓ Bubble Data API</div>
+    <div class="border-2 border-dashed border-purple-300 rounded-lg p-3 bg-purple-50/30 mb-3">
+      <div class="text-sm font-bold text-purple-700 mb-2">Python オーケストレーター（月次バッチ処理）</div>
+      <div class="grid grid-cols-3 gap-3">
+        <div class="arch-box accent">OR-Tools<div class="arch-label">制約充足ソルバー</div></div>
+        <div class="arch-box accent">Claude API連携<div class="arch-label">Tool useでJSON出力</div></div>
+        <div class="arch-box accent">PII 匿名化<div class="arch-label">氏名→匿名ID</div></div>
+      </div>
+    </div>
+    <div class="text-center text-slate-400 text-sm mb-2">↓ HTTPS</div>
+    <div class="grid grid-cols-3 gap-3">
+      <div class="arch-box ext">Claude API<div class="arch-label">Anthropic・non-training</div></div>
+      <div class="arch-box ext">SendGrid<div class="arch-label">メール通知</div></div>
+      <div class="arch-box ext">LINE（将来）<div class="arch-label">スタッフ通知代替</div></div>
+    </div>
+  </div>
+
+  <h2 class="section">採用技術と選定理由</h2>
+  <table class="w-full text-sm border-collapse">
+    <thead class="bg-slate-100 text-slate-700">
+      <tr>
+        <th class="text-left py-2 px-3 border border-slate-200">役割</th>
+        <th class="text-left py-2 px-3 border border-slate-200">採用技術</th>
+        <th class="text-left py-2 px-3 border border-slate-200">選んだ理由</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="py-2 px-3 border border-slate-200">UI + DB + 認可</td>
+        <td class="py-2 px-3 border border-slate-200">Bubble（Growth以上）</td>
+        <td class="py-2 px-3 border border-slate-200">既存知見・Privacy Rules標準搭載・保守容易</td>
+      </tr>
+      <tr class="bg-slate-50">
+        <td class="py-2 px-3 border border-slate-200">割付計算（決定論）</td>
+        <td class="py-2 px-3 border border-slate-200">Python 3.11 + OR-Tools</td>
+        <td class="py-2 px-3 border border-slate-200">制約プログラミングで計算結果を再現可能・監査可能</td>
+      </tr>
+      <tr>
+        <td class="py-2 px-3 border border-slate-200">自然言語での提案</td>
+        <td class="py-2 px-3 border border-slate-200">Claude API（Sonnet / Haiku）</td>
+        <td class="py-2 px-3 border border-slate-200">Tool useで出力形式固定、非training保持30日</td>
+      </tr>
+      <tr class="bg-slate-50">
+        <td class="py-2 px-3 border border-slate-200">連携・スケジューラ</td>
+        <td class="py-2 px-3 border border-slate-200">Bubble Data API + Recurring WF</td>
+        <td class="py-2 px-3 border border-slate-200">外部cron不要、Bubble内で完結</td>
+      </tr>
+      <tr>
+        <td class="py-2 px-3 border border-slate-200">通知</td>
+        <td class="py-2 px-3 border border-slate-200">SendGrid（メール）</td>
+        <td class="py-2 px-3 border border-slate-200">Bubbleプラグイン実績、到達率</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="section">月次処理の流れ</h2>
+  <div class="bg-slate-50 rounded-lg p-3 font-mono text-sm leading-6 text-slate-700">
+    ① 10日23:59 — 希望提出締切<br>
+    ② 11日05:00 — Recurring WFがPythonを起動<br>
+    ③ Pythonが Bubble Data API でマスター＋希望を取得<br>
+    ④ 氏名→匿名ID変換 → OR-Toolsで割付・違反検出<br>
+    ⑤ Claude APIに匿名データを送信、Tool useで要点JSON受領<br>
+    ⑥ Bubbleに ShiftDraft + ReviewItem を書き戻し<br>
+    ⑦ SV出社時にダッシュボードで確認 → 提案採用 or 手動編集 → 承認 → ShiftConfirmed<br>
+    ⑧ スタッフへ確定通知（メール）
+  </div>
+
+  <div class="slide-footer">シフト管理AIエージェント 概要資料 v0.2</div>
+  <div class="slide-number">3 / 5</div>
+</section>
+
+<!-- ====================================================== -->
+<!-- SLIDE 4: 開発プロセス -->
+<!-- ====================================================== -->
+<section class="slide">
+  <h1 class="slide-title">開発プロセス ― どう作り上げるか</h1>
+
+  <h2 class="section">4フェーズで段階的に積み上げる</h2>
+  <table class="w-full text-sm border-collapse mb-4">
+    <thead class="bg-slate-100 text-slate-700">
+      <tr>
+        <th class="text-left py-2 px-3 border border-slate-200 w-24">フェーズ</th>
+        <th class="text-left py-2 px-3 border border-slate-200">やること</th>
+        <th class="text-left py-2 px-3 border border-slate-200 w-64">主な成果物</th>
+        <th class="text-center py-2 px-3 border border-slate-200 w-16">期間</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="py-2 px-3 border border-slate-200"><strong class="text-indigo-700">Phase 1</strong><br><span class="text-xs text-slate-500">要件・基盤</span></td>
+        <td class="py-2 px-3 border border-slate-200">
+          ・ヒアリング（現行運用・通知チャネル・ログイン方式確定）<br>
+          ・マスターデータ移行（店舗・スタッフ・応援ルール）<br>
+          ・ソルバーPoC（OR-Toolsで簡易割付が動くこと）<br>
+          ・L1要件書・L1.5データモデル確定
+        </td>
+        <td class="py-2 px-3 border border-slate-200">要件定義書、データモデル、ソルバーPoC</td>
+        <td class="text-center py-2 px-3 border border-slate-200">4週</td>
+      </tr>
+      <tr class="bg-slate-50">
+        <td class="py-2 px-3 border border-slate-200"><strong class="text-purple-700">Phase 2</strong><br><span class="text-xs text-slate-500">UI 実装</span></td>
+        <td class="py-2 px-3 border border-slate-200">
+          ・Bubbleページ構築（スタッフ2画面 / SV4画面 / 管理者3画面）<br>
+          ・Privacy Rules 実装・テスト<br>
+          ・スタッフ希望入力 → SV閲覧の基本フロー疎通<br>
+          ・マスター画面での日常運用が可能になる
+        </td>
+        <td class="py-2 px-3 border border-slate-200">動作するBubbleアプリ（AIなし版）</td>
+        <td class="text-center py-2 px-3 border border-slate-200">6週</td>
+      </tr>
+      <tr>
+        <td class="py-2 px-3 border border-slate-200"><strong class="text-rose-700">Phase 3</strong><br><span class="text-xs text-slate-500">AI 連携</span></td>
+        <td class="py-2 px-3 border border-slate-200">
+          ・Pythonオーケストレーター実装<br>
+          ・Claude API 連携（Tool useスキーマ、PII匿名化）<br>
+          ・Bubble Data API 双方向連携<br>
+          ・通知（SendGrid）統合、E2E試験
+        </td>
+        <td class="py-2 px-3 border border-slate-200">オーケストレーター、統合試験済システム</td>
+        <td class="text-center py-2 px-3 border border-slate-200">3週</td>
+      </tr>
+      <tr class="bg-slate-50">
+        <td class="py-2 px-3 border border-slate-200"><strong class="text-emerald-700">Phase 4</strong><br><span class="text-xs text-slate-500">UAT・本番</span></td>
+        <td class="py-2 px-3 border border-slate-200">
+          ・UAT支援（実データを使った1ヶ月シミュレーション）<br>
+          ・操作マニュアル作成（スタッフ／SV／管理者向け）<br>
+          ・本番移行・監視設定・バックアップ確認<br>
+          ・引き渡し後1ヶ月の伴走サポート
+        </td>
+        <td class="py-2 px-3 border border-slate-200">本番稼働、運用マニュアル、監視設定</td>
+        <td class="text-center py-2 px-3 border border-slate-200">3週</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="section">フェーズ間の品質ゲート</h2>
+  <div class="grid grid-cols-4 gap-2 mb-4">
+    <div class="border-l-4 border-indigo-400 bg-indigo-50 rounded-r p-2 text-sm">
+      <div class="font-bold text-indigo-900 mb-1">P1完了時</div>
+      <div>要件書・データモデルのお客様レビュー。この時点で<strong>スコープ固定</strong></div>
+    </div>
+    <div class="border-l-4 border-purple-400 bg-purple-50 rounded-r p-2 text-sm">
+      <div class="font-bold text-purple-900 mb-1">P2完了時</div>
+      <div>画面レビュー。SV / 管理者で<strong>実際の希望提出・確認が可能</strong></div>
+    </div>
+    <div class="border-l-4 border-rose-400 bg-rose-50 rounded-r p-2 text-sm">
+      <div class="font-bold text-rose-900 mb-1">P3完了時</div>
+      <div>E2E動作確認。実データ投入で<strong>AI提案が妥当な内容</strong>であることを確認</div>
+    </div>
+    <div class="border-l-4 border-emerald-400 bg-emerald-50 rounded-r p-2 text-sm">
+      <div class="font-bold text-emerald-900 mb-1">P4完了時</div>
+      <div>UAT受入 → 本番GO判定。<strong>フォールバック動作</strong>も確認</div>
+    </div>
+  </div>
+
+  <h2 class="section">リスクを減らす工夫</h2>
+  <div class="space-y-2 text-sm">
+    <div class="flex items-start gap-2">
+      <span class="text-indigo-600 font-bold">●</span>
+      <div><strong>段階的にAIを載せる</strong> — Phase 2 で「AIなし版」が動くため、AI連携が遅延してもシフト管理業務は回せる</div>
+    </div>
+    <div class="flex items-start gap-2">
+      <span class="text-indigo-600 font-bold">●</span>
+      <div><strong>ソルバーとAIを分離</strong> — 割付計算は決定論、AIは自然言語化のみ。どちらかが停止しても他方でカバー可能</div>
+    </div>
+    <div class="flex items-start gap-2">
+      <span class="text-indigo-600 font-bold">●</span>
+      <div><strong>SV最終承認を不変条件に</strong> — AI暴走・誤提案でも業務責任の所在が崩れない</div>
+    </div>
+    <div class="flex items-start gap-2">
+      <span class="text-indigo-600 font-bold">●</span>
+      <div><strong>PII 匿名化を標準フローに</strong> — 氏名は Claude に送らない。環境変数と監査ログで事故予防</div>
+    </div>
+  </div>
+
+  <div class="slide-footer">シフト管理AIエージェント 概要資料 v0.2</div>
+  <div class="slide-number">4 / 5</div>
+</section>
+
+<!-- ====================================================== -->
+<!-- SLIDE 5: スケジュール・体制・次ステップ -->
+<!-- ====================================================== -->
+<section class="slide">
+  <h1 class="slide-title">スケジュール・体制・次ステップ</h1>
+
+  <h2 class="section">スケジュール（約4ヶ月 / 16週）</h2>
+  <div class="mb-2">
+    <div class="phase-bar mb-1">
+      <div class="phase-cell phase-p1" style="grid-column: span 4;"></div>
+      <div class="phase-cell phase-p2" style="grid-column: span 6;"></div>
+      <div class="phase-cell phase-p3" style="grid-column: span 3;"></div>
+      <div class="phase-cell phase-p4" style="grid-column: span 3;"></div>
+    </div>
+    <div class="phase-bar text-sm">
+      <div style="grid-column: span 4;" class="text-center font-bold text-indigo-700">Phase 1<br><span class="text-xs font-normal text-slate-500">要件・基盤</span></div>
+      <div style="grid-column: span 6;" class="text-center font-bold text-purple-700">Phase 2<br><span class="text-xs font-normal text-slate-500">UI実装</span></div>
+      <div style="grid-column: span 3;" class="text-center font-bold text-rose-700">Phase 3<br><span class="text-xs font-normal text-slate-500">AI連携</span></div>
+      <div style="grid-column: span 3;" class="text-center font-bold text-emerald-700">Phase 4<br><span class="text-xs font-normal text-slate-500">UAT・本番</span></div>
+    </div>
+  </div>
+  <div class="flex justify-between text-xs text-slate-400 mt-1 px-1">
+    <span>Week 1</span><span>Week 4</span><span>Week 10</span><span>Week 13</span><span>Week 16</span>
+  </div>
+
+  <h2 class="section">体制（自社完結）</h2>
+  <div class="grid grid-cols-2 gap-4 mb-4">
+    <div>
+      <div class="text-sm font-bold text-slate-700 mb-2">弊社側</div>
+      <table class="w-full text-sm border-collapse">
+        <tbody>
+          <tr class="border-b border-slate-200"><td class="py-1.5 px-2 text-slate-500 w-36">PM・技術統括</td><td class="py-1.5 px-2">1名（全フェーズ通じて担当）</td></tr>
+          <tr class="border-b border-slate-200 bg-slate-50"><td class="py-1.5 px-2 text-slate-500">Bubble実装</td><td class="py-1.5 px-2">1名（PMと兼任可、Phase 2が主）</td></tr>
+          <tr class="border-b border-slate-200"><td class="py-1.5 px-2 text-slate-500">Python・AI実装</td><td class="py-1.5 px-2">1名（Phase 1/3が主、他は併走）</td></tr>
+          <tr><td class="py-1.5 px-2 text-slate-500">デザイン</td><td class="py-1.5 px-2">必要時のみスポット対応</td></tr>
+        </tbody>
+      </table>
+      <div class="text-xs text-slate-500 mt-2">※ 外部ベンダー・協力会社への再委託は行いません。<strong>弊社内のみで完結</strong>します。</div>
+    </div>
+    <div>
+      <div class="text-sm font-bold text-slate-700 mb-2">お客様側</div>
+      <table class="w-full text-sm border-collapse">
+        <tbody>
+          <tr class="border-b border-slate-200"><td class="py-1.5 px-2 text-slate-500 w-36">業務オーナー</td><td class="py-1.5 px-2">ヒアリング・要件決裁・最終承認</td></tr>
+          <tr class="border-b border-slate-200 bg-slate-50"><td class="py-1.5 px-2 text-slate-500">マスター提供</td><td class="py-1.5 px-2">店舗・スタッフ・応援ルールの整備（1名）</td></tr>
+          <tr><td class="py-1.5 px-2 text-slate-500">UAT担当SV</td><td class="py-1.5 px-2">Phase 4 で実データ検証（1〜2名）</td></tr>
+        </tbody>
+      </table>
+      <div class="text-xs text-slate-500 mt-2">お客様のご負担は <strong>ヒアリング対応＋マスター提供＋UAT</strong> のみ、実装は全て弊社が担当。</div>
+    </div>
+  </div>
+
+  <h2 class="section">月額ツール利用費（原価 / Claude Opus 4.7 常用前提）</h2>
+  <div class="grid grid-cols-3 gap-3 mb-3">
+    <div class="border border-slate-200 rounded-lg p-3">
+      <div class="text-xs text-slate-500 mb-1">最小構成</div>
+      <div class="text-2xl font-bold text-emerald-700">¥7,700</div>
+      <div class="text-xs text-slate-600 mt-1">Bubble Starter ＋ Opus 標準利用</div>
+    </div>
+    <div class="border-2 border-indigo-300 bg-indigo-50/50 rounded-lg p-3">
+      <div class="text-xs text-indigo-600 mb-1 font-bold">標準構成 ★推奨</div>
+      <div class="text-2xl font-bold text-indigo-700">¥21,875</div>
+      <div class="text-xs text-slate-600 mt-1">Bubble Growth ＋ Opus 標準利用</div>
+    </div>
+    <div class="border border-slate-200 rounded-lg p-3">
+      <div class="text-xs text-slate-500 mb-1">積極活用構成</div>
+      <div class="text-2xl font-bold text-slate-700">¥26,575</div>
+      <div class="text-xs text-slate-600 mt-1">Bubble Growth ＋ Opus 積極活用</div>
+    </div>
+  </div>
+  <div class="text-xs text-slate-600 mb-4 leading-snug">
+    ※ 内訳: Bubble ¥4,400（Starter）〜¥17,900（Growth 年額） ／ Claude Opus 4.7 ¥200（バッチのみ）〜¥8,000（チャット500件/月） ／ SendGrid 無料枠 ／ Orchestrator ¥0〜¥525（Lambda無料枠 or t4g.nano） ／ ドメイン ¥0〜¥150。<br>
+    ※ <strong>保守サポート契約は本原価に含みません</strong>。スポット対応〜月次リテイナーまでご要望に応じ別途お見積り。
+  </div>
+
+  <h2 class="section">次のステップ</h2>
+  <div class="space-y-2 text-base mb-4">
+    <div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-sm flex items-center justify-center font-bold">1</span>本資料ご確認・ご質問（〜1週間）</div>
+    <div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-sm flex items-center justify-center font-bold">2</span>初回ヒアリング（90分 オンラインMTG）— 現行運用・ログイン方式・通知チャネル決定</div>
+    <div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-sm flex items-center justify-center font-bold">3</span>お見積もり・契約書ご提示（1週間）</div>
+    <div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-sm flex items-center justify-center font-bold">4</span>キックオフ → Phase 1 開始</div>
+  </div>
+
+  <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3 text-sm">
+    <strong class="text-indigo-900">📎 添付資料</strong>
+    <ul class="list-disc list-inside mt-1 text-slate-700">
+      <li><code>proposal.md</code> — 顧客向け提案書（全12章）</li>
+      <li><code>architecture.md</code> — 技術アーキテクチャ詳細</li>
+      <li><code>demo.html</code> — 操作可能なプロトタイプモック（カレンダー型・実際に触れます）</li>
+    </ul>
+  </div>
+
+  <div class="slide-footer">シフト管理AIエージェント 概要資料 v0.2</div>
+  <div class="slide-number">5 / 5</div>
+</section>
+
+</body>
+</html>
